@@ -139,6 +139,13 @@ public static class DocumentFields
         return result;
     }
 
+    /// <summary>
+    /// «شمارهٔ قبلی» فقط برای پیدا کردن فرش در پرونده‌های خودمان است: در فهرست داخلی فرش‌ها می‌آید، در اظهار و سند گمرک نه.
+    /// نوع نامشخص (null) رد نمی‌شود؛ <c>LayoutValidator</c> آن را با نوع خودِ قالب می‌سنجد.
+    /// </summary>
+    public static bool IsAllowed(string key, string? kind)
+        => key != RugFieldKeys.PreviousNo || kind is null or Layout.LayoutKinds.RugList;
+
     /// <summary>یک فیلد سفارشی متنی برای کاتالوگ آزمون (<c>rug.custom.bg_color</c> «رنگ متن»).</summary>
     public static FieldDefDto CustomText(string key, string label)
         => new(RugFieldKeys.ForCustomField(key), label, FieldScope.Rug, FieldDataType.Combo, "", false, false, true);
@@ -176,6 +183,7 @@ public static class DocumentFields
             case RugFieldKeys.FinalWidth: return DocValue.Of(rug?.FinalWidth);
             case RugFieldKeys.Sku: return DocValue.Of(rug?.Sku);
             case RugFieldKeys.Notes: return DocValue.Of(rug?.Notes);
+            case RugFieldKeys.PreviousNo: return DocValue.Of(rug?.PreviousNo);
             case DocumentFieldKeys.RugLength: return DocValue.Of(rug?.Length);
             case DocumentFieldKeys.RugWidth: return DocValue.Of(rug?.Width);
             case DocumentFieldKeys.RugLocation: return DocValue.Of(rug?.Location);

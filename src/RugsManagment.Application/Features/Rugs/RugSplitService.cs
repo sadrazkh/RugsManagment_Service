@@ -70,6 +70,7 @@ public sealed class RugSplitService(
             Material = original.Material,
             KnotDensity = original.KnotDensity,
             Notes = original.Notes,
+            PreviousNo = original.PreviousNo,
             MetadataJson = original.MetadataJson,
             Status = original.Status,
             WorkflowTemplateId = original.WorkflowTemplateId,

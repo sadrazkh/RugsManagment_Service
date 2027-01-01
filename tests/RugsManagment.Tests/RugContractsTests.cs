@@ -30,7 +30,7 @@ public class RugContractsTests
         [
             "SerialNo", "Quantity", "IntakeLength", "IntakeWidth", "FinalLength", "FinalWidth", "TotalAreaM2", "Location",
             "ShipmentId", "ShipmentNumber", "BaleId", "BaleNumber", "UsdPerM2", "LineUsd", "Version", "PurchaseLines",
-            "IntakeAreaM2", "FinalMeasuredAt", "BatchNumber", "SellerName"
+            "IntakeAreaM2", "FinalMeasuredAt", "BatchNumber", "SellerName", "PreviousNo"
         ];
         Assert.Equal(i3, Tail(typeof(RugDto), i3.Length));
 
@@ -46,7 +46,7 @@ public class RugContractsTests
         string[] i3 =
         [
             "SerialNo", "Quantity", "TotalAreaM2", "CostComputed", "CostPerM2", "Location", "BaleNumber", "ShipmentNumber",
-            "Version"
+            "Version", "PreviousNo"
         ];
         Assert.Equal(i3, Tail(typeof(RugListItemDto), i3.Length));
         Assert.Equal(typeof(decimal?), typeof(RugListItemDto).GetProperty(nameof(RugListItemDto.TotalInvestment))!.PropertyType);

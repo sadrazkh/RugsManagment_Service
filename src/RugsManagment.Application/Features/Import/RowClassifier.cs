@@ -9,7 +9,7 @@ public static class RowClassifier
         if (text.Length == 0) return SheetRowKind.Spacer;
         if (summary) return SheetRowKind.Summary;
         if (text.Contains("نگله شماره", StringComparison.Ordinal) || text.Contains("عدل شماره", StringComparison.Ordinal)) return SheetRowKind.BaleFooter;
-        if (HeaderDictionary.Map(sheet, row).Count >= 5) return SheetRowKind.Header;
+        if (HeaderDictionary.IsHeader(sheet, row)) return SheetRowKind.Header;
         if (text.Contains("صورت", StringComparison.Ordinal) && text.Contains("اظهار", StringComparison.Ordinal)) return SheetRowKind.Title;
         return sheet.Text(row, serialColumn).Length > 0 ? SheetRowKind.Data : SheetRowKind.Unknown;
     }

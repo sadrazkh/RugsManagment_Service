@@ -48,7 +48,9 @@ public sealed class P1PolicyMapTests
     /// <summary>درهای عمومی (بدون ورود): ورود، «دسترسی مجاز نیست» و صفحه‌های خطا.</summary>
     private static readonly HashSet<string> AnonymousAllowed = new(StringComparer.Ordinal)
     {
-        "Account.Login", "Account.Denied", "Home.Error", "Home.StatusCodeError"
+        "Account.Login", "Account.Denied", "Home.Error", "Home.StatusCodeError",
+        // فقط ریدایرکت به صفحهٔ ایستای «دفتر عدل‌بندی» که داده‌ای از سرور ندارد
+        "BaleDay.Index"
     };
 
     /// <summary>
@@ -187,6 +189,7 @@ public sealed class P1PolicyMapTests
         { "Providers", null, Gate.Business },
         { "ProvidersApi", null, Gate.Business },
         { "PricingApi", null, Gate.Business },
+        { "BaleDayApi", null, Gate.Business },
 
         // Configure: پیکربندی
         { "Settings", null, Gate.Configure },
@@ -215,6 +218,7 @@ public sealed class P1PolicyMapTests
         { "Home", "StatusCodeError", Gate.Anonymous },
         { "Account", "Login", Gate.Anonymous },
         { "Account", "Denied", Gate.Anonymous },
+        { "BaleDay", "Index", Gate.Anonymous },
         { "Account", "Logout", Gate.Authenticated },
         { "Account", "Profile", Gate.Authenticated },
 

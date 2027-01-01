@@ -173,6 +173,8 @@ export interface Rug extends LegacyRug {
   finalMeasuredAt: string | null
   batchNumber: number | null
   sellerName: string | null
+  /** شمارهٔ فرش در پرونده‌های قدیمی؛ متن آزاد */
+  previousNo: string | null
 }
 
 /** ردیف فهرست فرش‌ها از فاز ۲ — آینهٔ `RugListItemDto`. */
@@ -190,6 +192,8 @@ export interface RugListItem extends LegacyRugListItem {
   baleNumber: number | null
   shipmentNumber: number | null
   version: number
+  /** شمارهٔ فرش در پرونده‌های قدیمی؛ جستجو آن را هم می‌گردد */
+  previousNo: string | null
 }
 
 /**

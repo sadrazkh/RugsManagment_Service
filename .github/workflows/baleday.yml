@@ -1,0 +1,82 @@
+name: دفتر عدل‌بندی (ویندوز)
+
+# exe را می‌سازد و پایین صفحهٔ همان اجرا (Artifacts) برای دانلود می‌گذارد.
+# با tag به شکل baleday-v1.0 همان فایل در Releases هم می‌نشیند.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+    tags: ['baleday-v*']
+    paths:
+      - 'src/BaleDay.Desktop/**'
+      - 'tests/BaleDay.Desktop.Tests/**'
+      - 'src/RugsManagment.Web/ClientApp/**'
+      - 'scripts/build-baleday.ps1'
+      - '.github/workflows/baleday.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ساخت exe
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: نصب .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: نصب Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/RugsManagment.Web/ClientApp/package-lock.json
+
+      # همان اسکریپتی که روی سیستم خودمان اجرا می‌شود؛ آزمون‌ها هم داخلش است
+      - name: آزمون و ساخت
+        shell: powershell
+        run: .\scripts\build-baleday.ps1
+
+      # نام فارسی در پیوست‌های Releases خراب می‌شود، پس خود zip نام لاتین می‌گیرد (پوشهٔ داخلش فارسی می‌ماند)
+      - name: آماده کردن فایل دانلود
+        shell: powershell
+        run: |
+          $zip = @(Get-ChildItem artifacts\baleday\win-x64 -Filter *.zip)
+          if ($zip.Count -ne 1) { throw "expected one zip, found $($zip.Count)" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item -LiteralPath $zip[0].FullName out\BaleDay-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BaleDay-win-x64
+          path: out/BaleDay-win-x64.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  release:
+    name: گذاشتن در Releases
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/baleday-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: BaleDay-win-x64
+
+      - name: ساخت Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" BaleDay-win-x64.zip --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes

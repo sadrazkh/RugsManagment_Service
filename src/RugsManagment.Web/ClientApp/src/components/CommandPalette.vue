@@ -16,7 +16,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import { api } from '@/lib/api'
 import { appContext, isSimpleUi } from '@/lib/context'
-import { faNumber } from '@/lib/format'
+import { faNumber, toPersianDigits } from '@/lib/format'
 import { trapFocus } from '@/lib/ui'
 
 interface Command {
@@ -34,6 +34,7 @@ interface RugHit {
   sku: string
   title?: string
   currentStepNameFa?: string
+  previousNo?: string | null
 }
 
 const open = ref(false)
@@ -313,6 +314,7 @@ defineExpose({ show })
                 <span class="min-w-0 flex-1">
                   <span class="block truncate">{{ r.title || 'بدون عنوان' }}</span>
                   <span class="block truncate font-mono text-xs text-on-surface-variant" dir="ltr">{{ r.sku }}</span>
+                  <span v-if="r.previousNo" class="block truncate text-xs text-on-surface-variant" data-numeric>قبلی: <bdi>{{ toPersianDigits(r.previousNo) }}</bdi></span>
                 </span>
                 <span v-if="r.currentStepNameFa && !simple" class="shrink-0 text-xs text-on-surface-variant">
                   {{ r.currentStepNameFa }}

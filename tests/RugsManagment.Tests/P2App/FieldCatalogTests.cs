@@ -56,6 +56,14 @@ public class FieldCatalogTests
         Assert.DoesNotContain("rug.custom.border_color", keys);
     }
 
+    [Theory]
+    [InlineData(FieldPurpose.Grid, null, true)]
+    [InlineData(FieldPurpose.Document, "RugList", true)]
+    [InlineData(FieldPurpose.Document, "ShipmentDeclaration", false)]
+    [InlineData(FieldPurpose.Document, "ShipmentCost", false)]
+    public async Task PreviousNo_IsNeverOfferedForShipmentDocuments(string purpose, string? kind, bool offered)
+        => Assert.Equal(offered, (await Catalog(business: true).ListAsync(TenantId, purpose, kind)).Any(f => f.Key == RugFieldKeys.PreviousNo));
+
     [Fact]
     public async Task DuplicateKey_KeepsTheEarlierContributor()
     {

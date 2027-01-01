@@ -28,7 +28,7 @@ function pickOutputType(): { mime: string; quality: number } {
   return supportsWebp ? { mime: 'image/webp', quality: 0.82 } : { mime: 'image/jpeg', quality: 0.85 }
 }
 
-function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
+function loadBitmap(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
   // createImageBitmap چرخش EXIF را هم درست اعمال می‌کند
   if ('createImageBitmap' in window) {
     return createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions)
@@ -85,6 +85,17 @@ export async function resizeForUpload(file: File): Promise<ResizedImage> {
     const full = await drawScaled(source, FULL_MAX_EDGE, type)
     const thumbnail = await drawScaled(source, THUMB_MAX_EDGE, type)
     return { full: full.blob, thumbnail: thumbnail.blob, width: full.width, height: full.height }
+  } finally {
+    if ('close' in source) source.close()
+  }
+}
+
+/** فقط بندانگشتی و ابعاد خودِ تصویر؛ برای عکسی که خودش از پیش کوچک شده و باید دست‌نخورده فرستاده شود. */
+export async function thumbnailOf(image: Blob): Promise<{ thumbnail: Blob; width: number; height: number }> {
+  const source = await loadBitmap(image)
+  try {
+    const { blob } = await drawScaled(source, THUMB_MAX_EDGE, pickOutputType())
+    return { thumbnail: blob, width: source.width, height: source.height }
   } finally {
     if ('close' in source) source.close()
   }

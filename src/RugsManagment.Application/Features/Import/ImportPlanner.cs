@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using RugsManagment.Application.Common;
 using RugsManagment.Application.DTOs.Import;
 using RugsManagment.Domain.Common;
+using RugsManagment.Domain.Entities;
 using RugsManagment.Domain.Enums;
 using RugsManagment.Application.Features.Shipments;
 namespace RugsManagment.Application.Features.Import;
@@ -63,7 +64,7 @@ public static partial class ImportPlanner
                 continue;
             }
             if (kind != SheetRowKind.Data && !(kind == SheetRowKind.Unknown
-                && new[] { "length", "width", "qty", "origin", "material", "pattern", "bg_color", "border_color", "usdPerM2" }
+                && new[] { "length", "width", "qty", "origin", "material", "pattern", "bg_color", "border_color", "usdPerM2", HeaderDictionary.PreviousNo }
                     .Any(field => mapping.TryGetValue(field, out var column) && !string.IsNullOrWhiteSpace(sheet.Text(r, column))))) continue;
             var values = mapping.ToDictionary(k => k.Key, k => (string?)sheet.Text(r, k.Value));
             if (overrides?.TryGetValue(r, out var changes) == true)
@@ -121,6 +122,17 @@ public static partial class ImportPlanner
                 if (string.IsNullOrWhiteSpace(values.GetValueOrDefault(field)))
                 { values[field] = null; issues.Add(ImportMessages.Issue("W_MISSING_FIELD", field)); }
                 else if (values[field]!.Length > 200) { values[field] = values[field]![..200]; }
+            }
+            // فایلی که این ستون را ندارد کلیدش را هم نمی‌گیرد و هشداری نمی‌بیند؛ خالی بودنش هم هشدار نیست
+            if (values.TryGetValue(HeaderDictionary.PreviousNo, out var oldNumber))
+            {
+                oldNumber = PersianText.Normalize(oldNumber);
+                if (oldNumber.Length > Rug.PreviousNoMaxLength)
+                {
+                    oldNumber = oldNumber[..Rug.PreviousNoMaxLength].Trim();
+                    issues.Add(ImportMessages.Issue("W_PREVIOUS_NO_TOO_LONG", HeaderDictionary.PreviousNo));
+                }
+                values[HeaderDictionary.PreviousNo] = oldNumber.Length == 0 ? null : oldNumber;
             }
             var rate = Number(values.GetValueOrDefault("usdPerM2"));
             if (rate is null && rateTable is not null)

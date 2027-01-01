@@ -413,6 +413,16 @@ describe('چسباندن (G.3)', () => {
     ])
   })
 
+  it('ستون شمارهٔ قبلی با هر نامش پیدا می‌شود و با «شماره» قاطی نمی‌شود', () => {
+    const columns = [...INTAKE, col('rug.previousNo', 'شمارهٔ قبلی', 'text')]
+    for (const name of ['شماره قبلی', 'شمارهٔ قبلی', 'شماره قدیم', 'شماره قدیمی', 'شماره پرونده']) {
+      const text = [['شماره', 'نقشه', 'طول', 'عرض', name].join('\t'), ['3778', 'ساده', '2.08', '2.1', '12/الف'].join('\t')].join('\n')
+      const plan = planPaste(text, columns, 0, CTX)
+      const at = (key: string) => plan.cells.find((c) => c.key === key)?.value
+      expect([name, at('rug.serial'), at('rug.previousNo')]).toEqual([name, '3778', '12/الف'])
+    }
+  })
+
   it('خانهٔ نادرست خطا می‌گیرد، بقیه می‌نشینند', () => {
     const plan = planPaste('3960-3911\tسفید', INTAKE, 0, CTX)
     expect(plan.cells[0].error).toBeTruthy()

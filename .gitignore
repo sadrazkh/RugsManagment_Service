@@ -365,6 +365,7 @@ FodyWeavers.xsd
 # node_modules و خروجی build که با `npm run build` بازتولید می‌شود
 src/RugsManagment.Web/ClientApp/node_modules/
 src/RugsManagment.Web/wwwroot/dist/
+src/RugsManagment.Web/wwwroot/baleday/
 
 # کلیدهای Data Protection (محلی) — در تولید روی volume ماندگار CapRover.
 # کلید رمزنگاری‌نشده هرگز نباید در مخزن باشد: هر کس آن را داشته باشد می‌تواند کوکی ورود جعل کند.

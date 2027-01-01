@@ -124,6 +124,9 @@ public sealed class ImportService(IImportJobRepository repository, IWorkbookRead
             || existing.SerialNo != serial?.Display || existing.Quantity != ImportPlanner.Qty(row) || lines.Any(l => l.RugId == existing.Id))
             issues.Add(ImportMessages.Issue("E_SERIAL_EXISTS", "serial"));
         else if (options.Mode == ImportMode.StockOnly) return row with { Action = "skip" };
+        else if (existing.PreviousNo is { Length: > 0 } saved
+            && row.Values.GetValueOrDefault(HeaderDictionary.PreviousNo) is { } incoming && incoming != saved)
+            issues.Add(ImportMessages.Issue("W_PREVIOUS_NO_DIFFERENT", HeaderDictionary.PreviousNo));
         return row with { Action = issues.Any(i => i.Severity == "error") ? "error" : "attach", Issues = issues,
             ExistingRugId = existing.Id, ExistingVersion = concurrency.VersionOf(existing) };
     }
@@ -168,6 +171,7 @@ public sealed class ImportService(IImportJobRepository repository, IWorkbookRead
                 {
                     rug = new Rug { TenantId = tenantId, Sku = $"IMP-{job.Id:N}-{row.SheetRow}", Origin = row.Values.GetValueOrDefault("origin"),
                         Pattern = row.Values.GetValueOrDefault("pattern"), Material = row.Values.GetValueOrDefault("material"), BatchId = batch?.Id,
+                        PreviousNo = row.Values.GetValueOrDefault(HeaderDictionary.PreviousNo),
                         MetadataJson = Serialize(new Dictionary<string, string?> { ["bg_color"] = row.Values.GetValueOrDefault("bg_color"), ["border_color"] = row.Values.GetValueOrDefault("border_color") }) };
                     rug.SetSerialAndQuantity(SerialNumber.Parse(row.Values["serial"]), ImportPlanner.Qty(row));
                     rug.SetIntakeSize(ImportPlanner.Number(row.Values["length"])!.Value, ImportPlanner.Number(row.Values["width"])!.Value);
@@ -179,7 +183,10 @@ public sealed class ImportService(IImportJobRepository repository, IWorkbookRead
                     if (concurrency.VersionOf(rug) != row.ExistingVersion || rug.DeletedAt != null) throw Conflict();
                     concurrency.Expect(rug, row.ExistingVersion!.Value);
                 }
-                states.Add(new(rug.Id, 0, created, rug.FinalLength, rug.FinalWidth, rug.FinalMeasuredAt, rug.FinalMeasuredBy, rug.UpdatedAt));
+                // فرش موجود فقط اگر شمارهٔ قبلی ندارد آن را از فایل می‌گیرد؛ «برگردان» هم همان را دوباره خالی می‌کند
+                var filled = !created && string.IsNullOrEmpty(rug.PreviousNo) && row.Values.GetValueOrDefault(HeaderDictionary.PreviousNo) is not null;
+                states.Add(new(rug.Id, 0, created, rug.FinalLength, rug.FinalWidth, rug.FinalMeasuredAt, rug.FinalMeasuredBy, rug.UpdatedAt, filled));
+                if (filled) rug.PreviousNo = row.Values[HeaderDictionary.PreviousNo];
                 if (shipment is not null)
                 {
                     rug.SetFinalSize(ImportPlanner.Number(row.Values["length"])!.Value, ImportPlanner.Number(row.Values["width"])!.Value, now, user.UserId);
@@ -252,6 +259,7 @@ public sealed class ImportService(IImportJobRepository repository, IWorkbookRead
                 {
                     if (saved.FinalLength is { } l && saved.FinalWidth is { } w) rug.SetFinalSize(l, w, saved.FinalMeasuredAt ?? DateTimeOffset.UtcNow, saved.FinalMeasuredBy);
                     else rug.ClearFinalSize();
+                    if (saved.FilledPreviousNo) rug.PreviousNo = null;
                     rug.UpdatedAt = saved.UpdatedAt;
                 }
             }

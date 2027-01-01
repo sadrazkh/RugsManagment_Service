@@ -19,6 +19,7 @@ public static class RugFieldKeys
     public const string FinalLength = "rug.finalLength";
     public const string FinalWidth = "rug.finalWidth";
     public const string Notes = "rug.notes";
+    public const string PreviousNo = "rug.previousNo";
 
     /// <summary>پیشوند فیلدهای سفارشی: <c>rug.custom.{CustomFieldDefinition.Key}</c>.</summary>
     public const string CustomPrefix = "rug.custom.";

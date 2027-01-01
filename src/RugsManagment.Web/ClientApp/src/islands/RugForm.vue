@@ -64,6 +64,7 @@ const form = reactive({
   finalWidth: null as number | null,
   targetSalePrice: null as number | null,
   notes: '',
+  previousNo: '',
   workflowTemplateId: '' as string,
 })
 
@@ -240,6 +241,7 @@ onMounted(async () => {
         finalWidth: rug.finalWidth,
         targetSalePrice: rug.targetSalePrice ?? null,
         notes: rug.notes ?? '',
+        previousNo: rug.previousNo ?? '',
       })
       version.value = rug.version
       if (rug.metadataJson) {
@@ -308,6 +310,7 @@ function buildValues(): Record<string, JsonValue> {
     'rug.intakeLength': form.intakeLength,
     'rug.intakeWidth': form.intakeWidth,
     'rug.notes': text(form.notes),
+    'rug.previousNo': text(form.previousNo),
   }
   if (isEdit.value) {
     values['rug.finalLength'] = form.finalLength
@@ -520,6 +523,19 @@ async function submit() {
         </Field>
         <Field label="رجشمار" :error="fieldErrors['rug.knotDensity']" v-slot="f">
           <NumberField :id="f.id" :ref="track" v-model="form.knotDensity" kind="integer" :described-by="f.describedBy" label="رجشمار" />
+        </Field>
+        <Field label="شمارهٔ قبلی" :error="fieldErrors['rug.previousNo']" v-slot="f">
+          <input
+            :id="f.id"
+            v-model="form.previousNo"
+            dir="auto"
+            autocomplete="off"
+            maxlength="60"
+            placeholder="شماره در پرونده‌های قدیمی"
+            class="input"
+            :aria-describedby="f.describedBy"
+            :aria-invalid="f.invalid"
+          />
         </Field>
       </div>
     </section>

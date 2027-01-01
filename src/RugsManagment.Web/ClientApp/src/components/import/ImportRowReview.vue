@@ -7,7 +7,7 @@ import { relatedRows, rowFieldValue } from './importReview'
 const props = defineProps<{ row: ImportRow; overrides?: Record<string, string | null>; labels: Record<string, string>; skipped: boolean; busy: boolean; context: string; allRows: ImportRow[] }>()
 const emit = defineEmits<{ edit: [field: string, value: string | null]; skip: [skip: boolean] }>()
 const n = (value: number) => new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value)
-const fields = ['serial', 'bale', 'length', 'width', 'qty', 'usdPerM2', 'origin', 'material', 'pattern', 'bg_color', 'border_color']
+const fields = ['serial', 'bale', 'length', 'width', 'qty', 'usdPerM2', 'origin', 'material', 'pattern', 'bg_color', 'border_color', 'previousNo']
 const numeric = ['length', 'width', 'qty', 'bale', 'usdPerM2']
 const primaryFields = computed(() => [...new Set(['serial', 'bale', ...props.row.issues.map(issue => issue.field).filter((field): field is string => !!field && fields.includes(field))])])
 const extraFields = computed(() => fields.filter(field => !primaryFields.value.includes(field)))

@@ -1,4 +1,5 @@
 using RugsManagment.Application.Abstractions.Persistence;
+using RugsManagment.Application.Features.Documents.Data;
 using RugsManagment.Domain.Entities;
 using RugsManagment.Domain.Enums;
 
@@ -35,7 +36,8 @@ public sealed class RugFieldContributor(IRepository<CustomFieldDefinition> custo
         new(RugFieldKeys.TotalAreaM2, "متراژ کل", FieldScope.Rug, FieldDataType.Area, "0.00", true, false, false),
         new(RugFieldKeys.IntakeAreaM2, "متراژ اول", FieldScope.Rug, FieldDataType.Area, "0.00", false, false, false),
         new(RugFieldKeys.Sku, "کد", FieldScope.Rug, FieldDataType.Text, "", false, false, false),
-        new(RugFieldKeys.Notes, "یادداشت", FieldScope.Rug, FieldDataType.Text, "", false, false, true)
+        new(RugFieldKeys.Notes, "یادداشت", FieldScope.Rug, FieldDataType.Text, "", false, false, true),
+        new(RugFieldKeys.PreviousNo, "شمارهٔ قبلی", FieldScope.Rug, FieldDataType.Text, "", false, false, true)
     ];
 
     public async Task<IReadOnlyList<FieldDefDto>> FieldsAsync(FieldCatalogRequest request, CancellationToken cancellationToken)
@@ -47,7 +49,7 @@ public sealed class RugFieldContributor(IRepository<CustomFieldDefinition> custo
             cancellationToken);
 
         var result = new List<FieldDefDto>(StaticFields.Count + custom.Count);
-        result.AddRange(StaticFields);
+        result.AddRange(StaticFields.Where(f => !forDocument || DocumentFields.IsAllowed(f.Key, request.Kind)));
         result.AddRange(custom
             .OrderBy(f => f.GridOrder ?? int.MaxValue)
             .ThenBy(f => f.SortOrder)

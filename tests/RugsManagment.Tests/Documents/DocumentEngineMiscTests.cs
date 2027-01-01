@@ -2,6 +2,7 @@ using RugsManagment.Application.Common;
 using RugsManagment.Application.Features.Documents.Composer;
 using RugsManagment.Application.Features.Documents.Data;
 using RugsManagment.Application.Features.Documents.Expressions;
+using RugsManagment.Application.Features.Documents.Layout;
 using RugsManagment.Application.Fields;
 
 namespace RugsManagment.Tests.Documents;
@@ -45,9 +46,9 @@ public class DocumentEngineMiscTests
         var cells = SampleDocuments.Cells(main);
 
         Assert.True(model.HasLots);
-        Assert.Equal(["شماره", "تعداد", "نقشه", "محل بافت", "اندازه", "مساحت", "جای فرش"], main.Columns.Select(c => c.Label));
+        Assert.Equal(["شماره", "تعداد", "نقشه", "محل بافت", "اندازه", "مساحت", "جای فرش", "شمارهٔ قبلی"], main.Columns.Select(c => c.Label));
         Assert.Equal("فهرست فرش", cells["A1"].Value.Text);
-        Assert.Contains(main.Merges, m => m.A1 == "A1:G1");
+        Assert.Contains(main.Merges, m => m.A1 == "A1:H1");
         Assert.Equal(50m, cells["B4"].Value.Number);
         Assert.Equal(0.16m, cells["F4"].Value.Number);
         Assert.Equal("2.3×1.65", cells["E5"].Value.Text); // اندازهٔ نهایی بر اندازهٔ اول مقدم است
@@ -69,12 +70,26 @@ public class DocumentEngineMiscTests
         var data = new DocumentData(null, [], rugs.Select((r, i) => new DocumentLine(i + 1, r, r.Length, r.Width)).ToList(),
             BaleTerms.Negleh, new DocumentTenant(), IsDraft: false);
         var main = DocumentComposer.Compose(SampleDocuments.RugList(), data, new ComposeOptions(Fields: SampleDocuments.Catalogue())).Sheets.Single();
-        Assert.Equal(6, main.Columns.Count);
+        Assert.Equal(7, main.Columns.Count);
         var total = main.Rows.Single(r => r.Kind == RenderRowKinds.GrandTotal).Cells.ToDictionary(c => c.Col);
         Assert.Equal("ROWS(A3:A4)", total[2].Formula);
         Assert.Equal(2m, total[2].Value.Number);
         Assert.Equal("SUM(E3:E4)", total[5].Formula);
         Assert.Equal(3m, total[5].Value.Number);
+    }
+
+    [Fact]
+    public void PreviousNo_IsInTheRugList_AndRefusedInTheDeclaration()
+    {
+        var data = new DocumentData(null, [], [new DocumentLine(1, new DocumentRug(null, "1", 1, IntakeLength: 1m, IntakeWidth: 1m, PreviousNo: "12/الف"), 1m, 1m)],
+            BaleTerms.Negleh, new DocumentTenant(), IsDraft: false);
+        var main = DocumentComposer.Compose(SampleDocuments.RugList(), data, new ComposeOptions(Fields: SampleDocuments.Catalogue())).Sheets.Single();
+        Assert.Equal("12/الف", SampleDocuments.Cells(main)["G3"].Value.Text);
+
+        Assert.True(LayoutValidator.Validate(SampleDocuments.RugList(), SampleDocuments.Catalogue()).Ok);
+        // همان قالب با نوع اظهار: ستون «شمارهٔ قبلی» فیلد ناشناخته است
+        var declaration = SampleDocuments.RugList() with { Kind = LayoutKinds.ShipmentDeclaration };
+        Assert.Contains(LayoutValidator.Validate(declaration, SampleDocuments.Catalogue()).Errors, e => e.Path.Contains("columns[7]", StringComparison.Ordinal));
     }
 
     [Fact]

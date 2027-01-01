@@ -122,6 +122,7 @@ const emptyText = computed(() => (query.value.trim() ? message('I_BOARD_STOCK_NO
               {{ sizeText(rug.lengthMeters, rug.widthMeters) }}
               <template v-if="rug.pattern"> · {{ rug.pattern }}</template>
               <template v-if="rug.origin"> · {{ rug.origin }}</template>
+              <template v-if="rug.previousNo"> · قبلی: <bdi>{{ faDigitsOf(rug.previousNo) }}</bdi></template>
             </p>
           </div>
           <button

@@ -6,8 +6,10 @@
   "description": "جزیره‌های Vue برای میزبان ASP.NET MVC — خروجی build داخل wwwroot/dist. در تولید نیازی به این سرور نیست.",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build && vite build -c vite.baleday.config.ts",
     "build-only": "vite build",
+    "dev:baleday": "vite -c vite.baleday.config.ts",
+    "build:baleday": "vite build -c vite.baleday.config.ts",
     "watch": "vite build --watch",
     "test": "vitest run",
     "test:watch": "vitest"

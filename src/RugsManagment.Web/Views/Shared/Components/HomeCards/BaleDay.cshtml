@@ -1,0 +1,16 @@
+@using RugsManagment.Web.Controllers
+@using RugsManagment.Web.Home.Cards
+@using RugsManagment.Web.Navigation
+@model HomeBaleDayModel
+@* درِ «دفتر عدل‌بندی» در خانه؛ یک لمس، روی گوشی و سرفیس *@
+<a href="@NavBuilder.Resolve(Context, BaleDayController.Page)" data-home-card="baleday"
+   class="group flex min-h-16 items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm hover:border-primary hover:bg-primary/5">
+    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+        <icon name="bale" class="h-6 w-6" />
+    </span>
+    <span class="min-w-0 flex-1">
+        <span class="block text-lg font-bold text-on-surface">@(Model.Terms.Bale)‌بندی سریع</span>
+        <span class="block text-sm text-on-surface-variant">فرش‌ها را پشت هم بزنید؛ بی‌اینترنت هم کار می‌کند و آخرش یک‌جا به سامانه می‌رود.</span>
+    </span>
+    <icon name="chevron-left" class="h-5 w-5 shrink-0 text-on-surface-variant transition-transform group-hover:-translate-x-0.5" />
+</a>

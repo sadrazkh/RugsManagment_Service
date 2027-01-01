@@ -7,7 +7,8 @@
  *
  * تطبیق همیشه دقیق است (H.6، فاز ۲): اول شماره با `/api/rugs/by-serial/{serial}` — خودِ شماره، یا عدد تکی که داخل
  * بازهٔ یک دسته است («3925» → دستهٔ «3911 - 3960»)؛ بعد SKU، فقط وقتی کد کامل یکی است. پیش از این «اولین نتیجهٔ
- * جستجو» گرفته می‌شد و یک شمارهٔ ناقص فرش دیگری را باز می‌کرد.
+ * جستجو» گرفته می‌شد و یک شمارهٔ ناقص فرش دیگری را باز می‌کرد. آخر از همه «شمارهٔ قبلی»، باز هم فقط وقتی کامل یکی است؛
+ * این شماره می‌تواند تکراری باشد و آن وقت فهرست جستجو باز می‌شود تا خود کاربر فرش را بردارد.
  *
  * از BarcodeDetector مرورگر استفاده می‌کند — بدون کتابخانهٔ اضافه. این API روی کروم/اج اندروید و دسکتاپ هست ولی
  * روی سافاری و فایرفاکس نه؛ در آن حالت ورودی دستی شماره یا کد جایگزین می‌شود تا قابلیت برای همه کار کند.
@@ -16,10 +17,11 @@ import { onUnmounted, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { ApiError, api } from '@/lib/api'
 import { message } from '@/lib/messages'
+import { normalizeDigits } from '@/lib/money'
 import type { RugBySerial } from '@/lib/types/rugs'
 import { toast } from '@/lib/ui'
 
-interface RugHit { id: string; sku: string; title?: string }
+interface RugHit { id: string; sku: string; title?: string; previousNo?: string | null }
 
 const open = ref(false)
 const video = ref<HTMLVideoElement | null>(null)
@@ -111,8 +113,8 @@ function handleScan(raw: string) {
 async function findBySku(code: string) {
   looking.value = true
   try {
-    const id = (await findBySerial(code)) ?? (await findExactSku(code))
-    if (!id) {
+    const url = await findUrl(code)
+    if (!url) {
       toast.error(message('E_RUG_SERIAL_NOT_FOUND', { serial: code }))
       looking.value = false
       // دوباره اسکن را روشن کن تا کاربر مجبور نشود از اول شروع کند
@@ -120,7 +122,7 @@ async function findBySku(code: string) {
       return
     }
 
-    window.location.href = `/Rugs/Details/${id}`
+    window.location.href = url
   } catch (e) {
     toast.error((e as Error).message)
     looking.value = false
@@ -138,10 +140,21 @@ async function findBySerial(code: string): Promise<string | null> {
   }
 }
 
-/** کد انبار، فقط وقتی کل کد یکی است (هرگز «اولین نتیجهٔ جستجو»). */
-async function findExactSku(code: string): Promise<string | null> {
-  const res = await api.get<{ items: RugHit[] }>(`/api/rugs?search=${encodeURIComponent(code)}&pageSize=10`)
-  return res.items.find((r) => r.sku.toLowerCase() === code.toLowerCase())?.id ?? null
+/** شماره، بعد کد انبار، بعد شمارهٔ قبلی؛ هر سه فقط وقتی کامل یکی است (هرگز «اولین نتیجهٔ جستجو»). */
+async function findUrl(code: string): Promise<string | null> {
+  const details = (id: string) => `/Rugs/Details/${id}`
+  const bySerial = await findBySerial(code)
+  if (bySerial) return details(bySerial)
+
+  const search = encodeURIComponent(code)
+  const { items } = await api.get<{ items: RugHit[] }>(`/api/rugs?search=${search}&pageSize=100`)
+  const bySku = items.find((r) => r.sku.toLowerCase() === code.toLowerCase())
+  if (bySku) return details(bySku.id)
+
+  const previousNo = normalizeDigits(code).replace(/\s+/g, ' ')
+  const byPrevious = items.filter((r) => r.previousNo === previousNo)
+  if (byPrevious.length > 1) return `/Rugs?search=${search}`
+  return byPrevious.length === 1 ? details(byPrevious[0].id) : null
 }
 
 function submitManual() {

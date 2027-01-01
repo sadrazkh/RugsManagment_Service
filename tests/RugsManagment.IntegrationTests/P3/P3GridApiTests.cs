@@ -35,7 +35,7 @@ public sealed class P3GridApiTests(RugsWebFactory factory) : IClassFixture<RugsW
         var business = await GetJsonAsync(merchant, "/api/grid/intake");
         Assert.Equal(
             ["rug.serial", "batch.seller", "rug.qty", "rug.pattern", "rug.origin", "rug.material", "rug.intakeLength",
-             "rug.intakeWidth", "rug.areaM2", "purchase.price", "purchase.broker", "rug.purchaseTotal", "rug.notes"],
+             "rug.intakeWidth", "rug.areaM2", "purchase.price", "purchase.broker", "rug.purchaseTotal", "rug.notes", "rug.previousNo"],
             ColumnKeys(business));
         var price = business.GetProperty("columns").EnumerateArray().Single(c => c.GetProperty("key").GetString() == "purchase.price");
         Assert.Equal("money+unit", price.GetProperty("type").GetString());

@@ -46,6 +46,7 @@ public sealed class RugModelV2MigrationTests
             Assert.Equal(M2, (await db.Database.GetAppliedMigrationsAsync()).Last());
             Assert.False(db.Database.HasPendingModelChanges());
 
+            await AddLaterRugColumnsAsync(db);
             var rugs = await db.Rugs.IgnoreQueryFilters().AsNoTracking().OrderBy(r => r.Sku).ToListAsync();
             Assert.Equal(4, rugs.Count);
             foreach (var rug in rugs)
@@ -180,12 +181,20 @@ public sealed class RugModelV2MigrationTests
 
             await migrator.MigrateAsync(M2);
             Assert.Equal(M2, (await db.Database.GetAppliedMigrationsAsync()).Last());
+            await AddLaterRugColumnsAsync(db);
             var odd = await db.Rugs.IgnoreQueryFilters().AsNoTracking().SingleAsync(r => r.Id == RugOdd);
             Assert.Equal((2.68m, 1.01m), (odd.IntakeLength, odd.IntakeWidth));
             var oddLine = await db.Set<RugPurchaseLine>().AsNoTracking().SingleAsync(l => l.RugId == RugOdd);
             Assert.Equal(1020m, oddLine.Amount);
         });
     }
+
+    /// <summary>
+    /// مدل EF همیشه آخرین شکل «فرش» است ولی این آزمون‌ها روی M2 می‌ایستند؛ ستون‌های migrationهای بعدی این‌جا دستی می‌آیند تا
+    /// خواندن با <c>db.Rugs</c> ممکن باشد.
+    /// </summary>
+    private static Task AddLaterRugColumnsAsync(AppDbContext db)
+        => db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Rugs\" ADD \"PreviousNo\" character varying(60)");
 
     /// <summary>L.2 «C#/SQL parity»: ستون‌های تولیدشده همان <see cref="AreaMath"/> روی بردارهای <c>pieceArea</c> مشترک.</summary>
     [PostgresFact]

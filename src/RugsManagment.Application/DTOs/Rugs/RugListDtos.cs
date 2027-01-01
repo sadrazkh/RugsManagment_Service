@@ -53,7 +53,9 @@ public record RugListItemDto(
     /// <summary>شمارهٔ محموله وقتی در نگله است؛ وگرنه null.</summary>
     int? ShipmentNumber = null,
     /// <summary>نسخهٔ ردیف (xmin) برای ویرایش از فهرست/جدول.</summary>
-    uint Version = 0);
+    uint Version = 0,
+    /// <summary>شمارهٔ فرش در پرونده‌های قدیمی؛ کنار نتیجهٔ جستجو می‌آید تا دلیل پیدا شدنش معلوم باشد.</summary>
+    string? PreviousNo = null);
 
 /// <summary>
 /// ردیف سطل زباله — فرشی که حذف نرم شده و هنوز قابل بازگردانی است.
@@ -109,7 +111,7 @@ public record RugQuery
     public const int MaxPageSize = 100;
 
     /// <summary>
-    /// جستجو در شمارهٔ بازرگان (<c>SerialNo</c>)، کد، عنوان، اصالت، طرح، جنس و یادداشت («شامل»). برای «دقیقاً این شماره،
+    /// جستجو در شمارهٔ بازرگان (<c>SerialNo</c>)، شمارهٔ قبلی (<c>PreviousNo</c>)، کد، عنوان، اصالت، طرح، جنس و یادداشت («شامل»). برای «دقیقاً این شماره،
     /// یا عددی داخل یک دسته» از <see cref="Serial"/> استفاده کنید.
     /// </summary>
     public string? Search { get; init; }

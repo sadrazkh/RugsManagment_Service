@@ -94,7 +94,9 @@ public record RugDto(
     /// <summary>شمارهٔ «ورودی» این فرش (شمارندهٔ batch)؛ null وقتی ورودی ندارد.</summary>
     int? BatchNumber = null,
     /// <summary>نام فروشندهٔ همان ورودی همان‌طور که نوشته شد؛ null وقتی ورودی یا فروشنده ندارد.</summary>
-    string? SellerName = null);
+    string? SellerName = null,
+    /// <summary>شمارهٔ فرش در پرونده‌های قدیمی؛ متن آزاد، فقط برای جستجو.</summary>
+    string? PreviousNo = null);
 
 public record RugWorkflowStepDto(
     Guid Id,

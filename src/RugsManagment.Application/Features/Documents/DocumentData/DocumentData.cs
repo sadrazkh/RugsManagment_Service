@@ -127,6 +127,7 @@ public sealed record DocumentLine(
 /// <param name="Location">جای فرش به متن («در انبار»، «در نگله»، …؛ C.10) — <c>rug.location</c>.</param>
 /// <param name="Custom">فیلدهای سفارشی با کلید خودشان (<c>bg_color</c> → <c>rug.custom.bg_color</c>).</param>
 /// <param name="Money">مبلغ‌ها با کلید کامل کاتالوگ (<c>rug.purchaseCost</c>، <c>purchase.price</c>، …).</param>
+/// <param name="PreviousNo">شمارهٔ قبلی؛ فقط برای فهرست داخلی فرش‌ها پر می‌شود.</param>
 public sealed record DocumentRug(
     Guid? Id,
     string? Serial,
@@ -144,7 +145,8 @@ public sealed record DocumentRug(
     string? Notes = null,
     string? Location = null,
     IReadOnlyDictionary<string, string?>? Custom = null,
-    IReadOnlyDictionary<string, decimal?>? Money = null)
+    IReadOnlyDictionary<string, decimal?>? Money = null,
+    string? PreviousNo = null)
 {
     /// <summary>طول مؤثر: نهایی، وگرنه اول.</summary>
     public decimal? Length => FinalLength ?? IntakeLength;
