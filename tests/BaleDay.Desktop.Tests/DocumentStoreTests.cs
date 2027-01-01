@@ -146,13 +146,20 @@ public sealed class DocumentStoreTests : TempFolder
         Assert.Equal(Doc("d1"), store.Load("d1"));
     }
 
+    /// <summary>نخ مستقل، نه Timer: روی ماشین دوهسته‌ای نخ‌های مشترک پرند و قفل دیرتر از صبر برنامه آزاد می‌شد.</summary>
+    private static void ReleaseAfter(FileStream hold, int milliseconds) => new Thread(() =>
+    {
+        Thread.Sleep(milliseconds);
+        hold.Dispose();
+    }) { IsBackground = true, Priority = ThreadPriority.AboveNormal }.Start();
+
     [Fact]
     public void BriefLock_IsWaitedOut()
     {
         var store = Open();
         store.Save("d1", Doc("d1", "یک"));
         var hold = new FileStream(At("docs", "d1.json"), FileMode.Open, FileAccess.Read, FileShare.Read);
-        using var release = new Timer(_ => hold.Dispose(), null, 120, Timeout.Infinite);
+        ReleaseAfter(hold, 120);
 
         store.Save("d1", Doc("d1", "دو"));
         Assert.Equal(Doc("d1", "دو"), store.Load("d1"));
@@ -181,7 +188,7 @@ public sealed class DocumentStoreTests : TempFolder
         var store = Open();
         store.Save("d1", Doc("d1"));
         var hold = new FileStream(At("docs", "d1.json"), FileMode.Open, FileAccess.Read, FileShare.None);
-        using var release = new Timer(_ => hold.Dispose(), null, 900, Timeout.Infinite);
+        ReleaseAfter(hold, 900);
         Assert.Equal([Doc("d1")], store.List().Texts);
     }
 
