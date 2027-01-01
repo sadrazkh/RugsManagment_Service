@@ -39,7 +39,8 @@ public sealed record GridRugSnapshot(
     string? SellerName,
     DateOnly? ReceivedOn,
     DateTimeOffset CreatedAt,
-    IReadOnlyList<GridPurchaseLine> PurchaseLines)
+    IReadOnlyList<GridPurchaseLine> PurchaseLines,
+    string? PreviousNo = null)
 {
     /// <summary>
     /// از فرش ردیابی‌شده (با <see cref="Rug.Batch"/> و <see cref="Rug.PurchaseLines"/> بارگذاری‌شده). متراژها همان فرمول
@@ -55,7 +56,8 @@ public sealed record GridRugSnapshot(
             rug.AreaM2, rug.TotalAreaM2, rug.IntakeAreaM2,
             rug.Notes, rug.MetadataJson, rug.BatchId, rug.Batch?.Number, rug.Batch?.SellerName, rug.Batch?.ReceivedOn,
             rug.CreatedAt,
-            lines.Select(l => new GridPurchaseLine(l.Id, l.CategoryId, l.Basis, l.Rate, l.Amount, l.SortOrder)).ToList());
+            lines.Select(l => new GridPurchaseLine(l.Id, l.CategoryId, l.Basis, l.Rate, l.Amount, l.SortOrder)).ToList(),
+            rug.PreviousNo);
     }
 }
 

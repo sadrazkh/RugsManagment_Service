@@ -40,6 +40,9 @@ public class Rug : BaseEntity, ITenantScoped
     public const string FinalSizeSetErrorMessage =
         "این فرش اندازهٔ نهایی دارد؛ اندازه را از بخش «اندازهٔ نهایی» عوض کنید.";
 
+    /// <summary>بیشترین طول <see cref="PreviousNo"/> (همان سقف «دفتر عدل‌بندی»).</summary>
+    public const int PreviousNoMaxLength = 60;
+
     public Guid TenantId { get; set; }
 
     /// <summary>کد انبار خودکار مثل RUG-202606-0001</summary>
@@ -64,6 +67,12 @@ public class Rug : BaseEntity, ITenantScoped
 
     /// <summary>کلید مرتب‌سازی (= <see cref="SerialFrom"/>)؛ null برای شمارهٔ متنی، که در مرتب‌سازی آخر می‌آید.</summary>
     public long? SerialSort { get; private set; }
+
+    /// <summary>
+    /// «شمارهٔ قبلی»: شماره‌ای که این فرش در پرونده‌های قدیمی داشت؛ فقط برای پیدا کردنش. متن آزاد است: خودکار ساخته و زیاد
+    /// نمی‌شود، تکرارش آزاد است و قاعده‌های <see cref="SerialNo"/> رویش نیست.
+    /// </summary>
+    public string? PreviousNo { get; set; }
 
     /// <summary>تعداد تخته‌های این ردیف (دسته)؛ دست‌کم ۱.</summary>
     public int Quantity { get; private set; } = 1;

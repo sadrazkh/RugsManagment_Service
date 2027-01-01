@@ -4,8 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- خروجی build فرانت (Vue islands) داخل wwwroot/dist است؛ از کامپایل C# جدا -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp\node_modules\**;wwwroot\dist\**</DefaultItemExcludes>
+    <!-- خروجی build فرانت داخل wwwroot/dist (جزیره‌ها) و wwwroot/baleday («دفتر عدل‌بندی») است؛ از کامپایل C# جدا -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);ClientApp\node_modules\**;wwwroot\dist\**;wwwroot\baleday\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

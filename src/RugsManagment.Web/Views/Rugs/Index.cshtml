@@ -152,7 +152,7 @@
                     <icon name="search" />
                 </span>
                 <input type="search" id="rug-search" name="search" value="@q.Search"
-                       placeholder="جستجو در شماره، عنوان، محل بافت، نقشه، مواد، کد یا یادداشت…"
+                       placeholder="جستجو در شماره، شمارهٔ قبلی، عنوان، محل بافت، نقشه، مواد، کد یا یادداشت…"
                        autocomplete="off"
                        data-autosubmit
                        class="min-h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest pe-11 ps-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
@@ -391,6 +391,10 @@
                                         }
                                         <span class="font-mono" dir="ltr">@r.Sku</span>
                                     </div>
+                                    @if (r.PreviousNo is not null)
+                                    {
+                                        <div class="truncate text-xs text-on-surface-variant" data-numeric>قبلی: <bdi>@PersianFormat.ToPersianDigits(r.PreviousNo)</bdi></div>
+                                    }
                                 </div>
                                 @if (simple)
                                 {
@@ -525,6 +529,10 @@
                                         <span class="rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-normal">@PersianFormat.Count(r.Quantity) تخته</span>
                                     }
                                 </a>
+                                @if (r.PreviousNo is not null)
+                                {
+                                    <span class="block text-xs font-normal text-on-surface-variant">قبلی: <bdi>@PersianFormat.ToPersianDigits(r.PreviousNo)</bdi></span>
+                                }
                             </td>
                             @if (!simple)
                             {

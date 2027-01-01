@@ -64,6 +64,32 @@ public class RugFieldWriterTests
         Assert.Equal(stored, rug.SerialNo);
     }
 
+    [Theory]
+    [InlineData("  ۱۲/الف   ٤٥ ", "12/الف 45")]
+    [InlineData("0012", "0012")]
+    [InlineData("3960 - 3911", "3960 - 3911")] // قاعده‌های شماره رویش نیست
+    [InlineData("   ", null)]
+    public async Task PreviousNo_IsFreeText_Normalised_AndLeavesTheSerialAlone(string typed, string? stored)
+    {
+        var rug = Rug();
+        rug.PreviousNo = "old";
+        var serial = rug.SerialNo;
+        var result = await Writer().ApplyAsync(rug, Values((RugFieldKeys.PreviousNo, typed)), Context(isNew: false));
+        Assert.Equal(stored, rug.PreviousNo);
+        Assert.Equal(serial, rug.SerialNo);
+        Assert.Equal([RugFieldKeys.PreviousNo], result.ChangedKeys);
+    }
+
+    [Fact]
+    public async Task PreviousNo_Over60_Is400_OnItsOwnField()
+    {
+        var rug = Rug();
+        await Writer().ApplyAsync(rug, Values((RugFieldKeys.PreviousNo, new string('7', 60))), Context(isNew: false));
+        var error = await Assert.ThrowsAsync<AppValidationException>(() =>
+            Writer().ApplyAsync(rug, Values((RugFieldKeys.PreviousNo, new string('7', 61))), Context(isNew: false)));
+        Assert.Contains("۶۰", error.Errors[RugFieldKeys.PreviousNo][0]);
+    }
+
     [Fact]
     public async Task Serial_AsAJsonNumber_IsAccepted()
     {

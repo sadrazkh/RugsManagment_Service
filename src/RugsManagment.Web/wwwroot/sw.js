@@ -9,7 +9,8 @@
 
 // نسخهٔ کش. هر بار محتوای PRECACHE (یا خودِ فایل‌های داخل آن) عوض شود این عدد باید بالا برود؛
 // وگرنه نصب‌های قبلی همان نسخهٔ قدیمی را از کش برمی‌دارند و هرگز به‌روز نمی‌شوند
-// (رویداد activate فقط کش‌هایی را پاک می‌کند که نامشان با این مقدار فرق دارد).
+// (رویداد activate نسخه‌های دیگرِ همین کش، rugs-static-…، را پاک می‌کند؛ کش «دفتر عدل‌بندی»، baleday-…، مال
+// service worker خودش در /baleday/ است و اگر این‌جا پاک شود دفتر بی‌اینترنت باز نمی‌شود).
 const CACHE = 'rugs-static-v6';
 
 // اسپرایت آیکون هم پیش‌کش می‌شود: بدون آن، صفحهٔ آفلاین و نشانگر صف بی‌آیکون می‌مانند.
@@ -32,7 +33,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('rugs-static-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

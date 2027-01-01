@@ -12,8 +12,11 @@ public static class HeaderDictionary
         ["نقشه"] = "pattern", ["طرح"] = "pattern", ["محل بافت"] = "origin", ["نوع"] = "origin",
         ["مواد مصرفی"] = "material", ["جنس"] = "material", ["تعداد"] = "qty", ["طول"] = "length",
         ["عرض"] = "width", ["مساحت"] = "area", ["متراژ"] = "area",
-        ["ارزش متر مربع"] = "usdPerM2", ["جمع کل دلار"] = "usd"
+        ["ارزش متر مربع"] = "usdPerM2", ["جمع کل دلار"] = "usd",
+        ["شماره قبلی"] = PreviousNo, ["شمارهٔ قبلی"] = PreviousNo, ["شماره قدیم"] = PreviousNo,
+        ["شماره قدیمی"] = PreviousNo, ["شماره پرونده"] = PreviousNo
     };
+    public const string PreviousNo = "previousNo";
     public static Dictionary<string, int> Map(SheetGrid sheet, int row)
     {
         var result = new Dictionary<string, int>();
@@ -21,8 +24,10 @@ public static class HeaderDictionary
             if (Headers.TryGetValue(PersianText.Normalize(c.Text), out var field)) result.TryAdd(field, c.Column);
         return result;
     }
+    /// <summary>دست‌کم پنج سرستون آشنا. «شمارهٔ قبلی» شمرده نمی‌شود تا شناختن سرستونِ فایل‌های قبلی عوض نشود.</summary>
+    public static bool IsHeader(SheetGrid sheet, int row) => Map(sheet, row).Keys.Count(k => k != PreviousNo) >= 5;
     public static int? Detect(SheetGrid sheet)
-        => Enumerable.Range(1, Math.Min(30, sheet.LastRow)).Cast<int?>().FirstOrDefault(r => Map(sheet, r!.Value).Count >= 5);
+        => Enumerable.Range(1, Math.Min(30, sheet.LastRow)).Cast<int?>().FirstOrDefault(r => IsHeader(sheet, r!.Value));
     public static string Signature(SheetGrid sheet, int row)
         => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("|",
             sheet.Cells.Where(c => c.Row == row).OrderBy(c => c.Column).Select(c => PersianText.Normalize(c.Text))))));

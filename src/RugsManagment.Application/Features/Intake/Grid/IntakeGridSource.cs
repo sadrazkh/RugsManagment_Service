@@ -47,6 +47,7 @@ public sealed class IntakeGridSource(
             columns.Add(RugGridColumns.PurchaseTotal());
         }
         columns.Add(RugGridColumns.Notes());
+        columns.Add(RugGridColumns.PreviousNo());
         return columns;
     }
 

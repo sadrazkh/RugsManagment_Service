@@ -1079,6 +1079,10 @@ namespace RugsManagment.Infrastructure.Persistence.Migrations
                     b.Property<string>("Pattern")
                         .HasColumnType("text");
 
+                    b.Property<string>("PreviousNo")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
                     b.Property<int>("Quantity")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -1147,6 +1151,9 @@ namespace RugsManagment.Infrastructure.Persistence.Migrations
                         .HasFilter("\"ClientRowId\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "DeletedAt");
+
+                    b.HasIndex("TenantId", "PreviousNo")
+                        .HasFilter("\"PreviousNo\" IS NOT NULL");
 
                     b.HasIndex("TenantId", "SerialNo")
                         .IsUnique()

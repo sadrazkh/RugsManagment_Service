@@ -28,7 +28,8 @@ public sealed record ImportResultDto(int CreatedRugs, int AttachedRugs, Guid? Sh
     int? ShipmentNumber, Guid? BatchId, int SkippedRows);
 public sealed record ImportUndoDto(bool Ok, IReadOnlyList<string> Blockers);
 public sealed record ImportedRugState(Guid Id, uint Version, bool Created, decimal? FinalLength,
-    decimal? FinalWidth, DateTimeOffset? FinalMeasuredAt, Guid? FinalMeasuredBy, DateTimeOffset? UpdatedAt = null);
+    decimal? FinalWidth, DateTimeOffset? FinalMeasuredAt, Guid? FinalMeasuredBy, DateTimeOffset? UpdatedAt = null,
+    bool FilledPreviousNo = false);
 public sealed record ImportUndoState(ImportResultDto Result, IReadOnlyList<ImportedRugState> Rugs,
     IReadOnlyList<Guid> BaleIds, IReadOnlyList<Guid> LineIds, ImportRelatedState? Related = null);
 public sealed record ImportRelatedState(uint? ShipmentVersion, uint? BatchVersion,

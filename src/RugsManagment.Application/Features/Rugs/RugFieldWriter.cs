@@ -148,6 +148,7 @@ public sealed class RugFieldWriter(
                 case RugFieldKeys.Pattern: plan.Pattern = ReadShortText(key, value, errors); break;
                 case RugFieldKeys.Material: plan.Material = ReadShortText(key, value, errors); break;
                 case RugFieldKeys.Notes: plan.Notes = ReadNotes(value, errors); break;
+                case RugFieldKeys.PreviousNo: plan.PreviousNo = ReadShortText(key, value, errors, Rug.PreviousNoMaxLength); break;
                 case RugFieldKeys.KnotDensity: plan.KnotDensity = ReadKnotDensity(value, errors); break;
                 case RugFieldKeys.IntakeLength: plan.IntakeLength = ReadDimension(key, value, errors); break;
                 case RugFieldKeys.IntakeWidth: plan.IntakeWidth = ReadDimension(key, value, errors); break;
@@ -226,6 +227,7 @@ public sealed class RugFieldWriter(
         SetText(plan.Pattern, () => rug.Pattern, v => rug.Pattern = v, RugFieldKeys.Pattern, changed);
         SetText(plan.Material, () => rug.Material, v => rug.Material = v, RugFieldKeys.Material, changed);
         SetText(plan.Notes, () => rug.Notes, v => rug.Notes = v, RugFieldKeys.Notes, changed);
+        SetText(plan.PreviousNo, () => rug.PreviousNo, v => rug.PreviousNo = v, RugFieldKeys.PreviousNo, changed);
 
         if (plan.KnotDensity is { } knot && knot.Value != rug.KnotDensity)
         {
@@ -367,7 +369,8 @@ public sealed class RugFieldWriter(
             plan.Quantity = quantity;
     }
 
-    private static Optional<string?> ReadShortText(string key, JsonElement? value, FieldErrors errors)
+    private static Optional<string?> ReadShortText(
+        string key, JsonElement? value, FieldErrors errors, int maxLength = ShortTextMaxLength)
     {
         if (!TryReadText(value, out var text))
         {
@@ -376,9 +379,9 @@ public sealed class RugFieldWriter(
         }
 
         var normalized = string.IsNullOrWhiteSpace(text) ? null : PersianText.Normalize(text);
-        if (normalized is { Length: > ShortTextMaxLength })
+        if (normalized is not null && normalized.Length > maxLength)
         {
-            errors.Add(key, Messages.TooLong.Format(("label", Labels[key]), ("n", ShortTextMaxLength)));
+            errors.Add(key, Messages.TooLong.Format(("label", Labels[key]), ("n", maxLength)));
             return default;
         }
 
@@ -1016,6 +1019,7 @@ public sealed class RugFieldWriter(
         public Optional<string?> Pattern { get; set; }
         public Optional<string?> Material { get; set; }
         public Optional<string?> Notes { get; set; }
+        public Optional<string?> PreviousNo { get; set; }
         public Optional<int?>? KnotDensity { get; set; }
         public decimal? IntakeLength { get; set; }
         public decimal? IntakeWidth { get; set; }

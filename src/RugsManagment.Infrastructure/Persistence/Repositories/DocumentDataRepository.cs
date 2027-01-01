@@ -56,7 +56,7 @@ public sealed class DocumentDataRepository(AppDbContext db, IShipmentSettingsRea
         var locations = placements.ToDictionary(x => x.RugId,x => x.Status == ShipmentStatus.Finalized ? "صادر شده" : $"در {BaleTerms.For(prefs.BaleTerm).BaleOf} {x.Number}");
         var sold = await db.Set<RugSale>().AsNoTracking().Where(x => x.Rug.TenantId == tenantId && ids.Contains(x.RugId)).Select(x => x.RugId).ToListAsync(ct);
         foreach (var id in sold) locations[id] = "فروخته شده";
-        var data = new DocumentData(null, [], rugs.Select((r, i) => new DocumentLine(i + 1, MapRug(r, money.GetValueOrDefault(r.Id),locations.GetValueOrDefault(r.Id,"در انبار")), r.LengthMeters, r.WidthMeters, r.AreaM2)).ToArray(),
+        var data = new DocumentData(null, [], rugs.Select((r, i) => new DocumentLine(i + 1, MapRug(r, money.GetValueOrDefault(r.Id),locations.GetValueOrDefault(r.Id,"در انبار")) with { PreviousNo = r.PreviousNo }, r.LengthMeters, r.WidthMeters, r.AreaM2)).ToArray(),
             BaleTerms.For(prefs.BaleTerm), Tenant(prefs), false);
         return new DocumentSource(data, SnapshotBuilder.Hash(JsonSerializer.Serialize(data)));
     }

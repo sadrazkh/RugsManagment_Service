@@ -66,7 +66,8 @@ public sealed class IntakeGridRepository : IIntakeGridRepository
         string? Title, string? Origin, string? Pattern, string? Material, int? KnotDensity,
         decimal IntakeLength, decimal IntakeWidth, decimal? FinalLength, decimal? FinalWidth,
         decimal AreaM2, decimal TotalAreaM2, decimal IntakeAreaM2, string? Notes, string? MetadataJson,
-        Guid? BatchId, int? BatchNumber, string? SellerName, DateOnly? ReceivedOn, DateTimeOffset CreatedAt);
+        Guid? BatchId, int? BatchNumber, string? SellerName, DateOnly? ReceivedOn, DateTimeOffset CreatedAt,
+        string? PreviousNo);
 
     /// <summary>متراژها ستون‌های تولیدشده‌اند (همان عدد هر SQL دیگر)؛ نسخه همان xmin.</summary>
     private static IQueryable<RugRow> Project(IQueryable<Rug> source) => source.Select(r => new RugRow(
@@ -96,7 +97,8 @@ public sealed class IntakeGridRepository : IIntakeGridRepository
         r.Batch != null ? (int?)r.Batch.Number : null,
         r.Batch != null ? r.Batch.SellerName : null,
         r.Batch != null ? r.Batch.ReceivedOn : null,
-        r.CreatedAt));
+        r.CreatedAt,
+        r.PreviousNo));
 
     private async Task<IReadOnlyList<GridRugSnapshot>> WithLinesAsync(
         Guid tenantId, List<RugRow> rows, CancellationToken cancellationToken)
@@ -118,7 +120,8 @@ public sealed class IntakeGridRepository : IIntakeGridRepository
                 r.IntakeLength, r.IntakeWidth, r.FinalLength, r.FinalWidth,
                 r.AreaM2, r.TotalAreaM2, r.IntakeAreaM2, r.Notes, r.MetadataJson,
                 r.BatchId, r.BatchNumber, r.SellerName, r.ReceivedOn, r.CreatedAt,
-                byRug[r.Id].ToList()))
+                byRug[r.Id].ToList(),
+                r.PreviousNo))
             .ToList();
     }
 

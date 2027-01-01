@@ -3,6 +3,7 @@
 **/obj/
 **/node_modules/
 src/RugsManagment.Web/wwwroot/dist/
+src/RugsManagment.Web/wwwroot/baleday/
 src/RugsManagment.Web/App_Data/
 
 # ابزار و متادیتا

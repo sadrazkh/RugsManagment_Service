@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    «دفتر عدل‌بندی» برای ویندوز: پنجره‌ای که صفحه‌های آمادهٔ wwwroot/baleday را بی سرور و بی اینترنت نشان می‌دهد و دفتر را
+    روی دیسک نگه می‌دارد. عمداً در RugsManagment_Service.slnx نیست: CI و Docker روی لینوکس‌اند و این پروژه فقط ویندوز است.
+    ساخت بستهٔ نهایی: scripts/build-baleday.ps1
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>BaleDay</AssemblyName>
+    <RootNamespace>BaleDay.Desktop</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>دفتر عدل‌بندی</AssemblyTitle>
+    <Product>دفتر عدل‌بندی</Product>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- آزمون دود می‌تواند پوشهٔ دیگری بدهد: -p:BaleDayWebRoot=...\ (با \ پایانی) -->
+    <BaleDayWebRoot Condition="'$(BaleDayWebRoot)' == ''">$(MSBuildThisFileDirectory)..\RugsManagment.Web\wwwroot\baleday\</BaleDayWebRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- build/buildTransitive خصوصی است تا ارجاع WPF به پروژهٔ آزمون نرسد. نه PrivateAssets="all": آن WebView2Loader.dll را از
+         بستهٔ نهایی بیرون می‌گذارد و برنامه اصلاً باز نمی‌شود. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" PrivateAssets="contentfiles;analyzers;build;buildTransitive" />
+  </ItemGroup>
+
+  <!-- صفحه‌ها داخل خود exe: برنامه یک فایل می‌ماند و هیچ پوشهٔ بازشده‌ای نیست که نصفه یا دست‌خورده بماند.
+       WithCulture=false وگرنه نامی مثل x.fa.js «منبع زبان» حساب می‌شود و بیرون از exe می‌رود. -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(BaleDayWebRoot)**\*" Exclude="$(BaleDayWebRoot)**\*.map"
+                      LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" Visible="false" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <InternalsVisibleTo Include="BaleDay.Desktop.Tests" />
+  </ItemGroup>
+
+  <!-- بستهٔ WebView2 نسخهٔ WPF خودش را هم ارجاع می‌دهد؛ لازم نیست و هشدار تداخل WindowsBase می‌سازد -->
+  <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

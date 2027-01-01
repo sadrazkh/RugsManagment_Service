@@ -74,6 +74,7 @@ public sealed class RugsGridSource(
             columns.Add(RugGridColumns.PurchaseTotal());
         }
         columns.Add(RugGridColumns.Notes());
+        columns.Add(RugGridColumns.PreviousNo());
         return columns;
     }
 

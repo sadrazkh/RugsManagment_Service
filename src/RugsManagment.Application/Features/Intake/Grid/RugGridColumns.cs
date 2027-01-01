@@ -120,6 +120,10 @@ public static class RugGridColumns
 
     public static GridColumnDto Notes() => new(RugFieldKeys.Notes, "یادداشت", GridColumnKind.Text, 24, false, false, false, null, false);
 
+    /// <summary>«شمارهٔ قبلی»؛ همیشه ستون آخر، تا جای ستون‌ها برای چسباندن از اکسلِ بی این ستون عوض نشود.</summary>
+    public static GridColumnDto PreviousNo() =>
+        new(RugFieldKeys.PreviousNo, "شمارهٔ قبلی", GridColumnKind.Text, 14, false, false, false, null, false);
+
     /// <summary>یک فیلد سفارشی؛ گزینه‌ها برای «انتخابی»، بقیه پیشنهاد مقدار (combo) یا متن.</summary>
     public static GridColumnDto Custom(CustomFieldDefinition definition, bool sticky)
     {

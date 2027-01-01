@@ -13,7 +13,8 @@
         { "key": "origin",   "label": "محل بافت", "width": 12, "field": "rug.origin" },
         { "key": "size",     "label": "اندازه",   "width": 12, "expr": "rug.length & \"×\" & rug.width" },
         { "key": "area",     "label": "مساحت",    "width": 8,  "field": "rug.areaM2" },
-        { "key": "location", "label": "جای فرش",  "width": 14, "field": "rug.location" } ],
+        { "key": "location", "label": "جای فرش",  "width": 14, "field": "rug.location" },
+        { "key": "previousNo", "label": "شمارهٔ قبلی", "width": 14, "field": "rug.previousNo" } ],
       "group": null,
       "grandTotal": { "label": "جمع", "style": "footer",
         "cells": [

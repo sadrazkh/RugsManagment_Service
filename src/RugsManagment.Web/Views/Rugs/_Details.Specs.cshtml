@@ -18,6 +18,10 @@
             <dt class="text-on-surface-variant">رجشمار</dt>
             <dd data-numeric>@(Model.KnotDensity.HasValue ? PersianFormat.Count(Model.KnotDensity.Value) : "—")</dd>
         </div>
+        @if (Model.PreviousNo is not null)
+        {
+            <div><dt class="text-on-surface-variant">شمارهٔ قبلی</dt><dd data-numeric><bdi>@PersianFormat.ToPersianDigits(Model.PreviousNo)</bdi></dd></div>
+        }
     </dl>
 
     @if (!string.IsNullOrWhiteSpace(Model.Notes))

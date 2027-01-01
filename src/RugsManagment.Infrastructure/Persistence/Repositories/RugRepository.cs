@@ -193,6 +193,8 @@ public class RugRepository : Repository<Rug>, IRugRepository
             source = source.Where(r =>
                 EF.Functions.ILike(r.Sku, pattern)
                 || (r.SerialNo != null && EF.Functions.ILike(r.SerialNo, pattern))
+                // یکسان‌شده ذخیره می‌شود (RugFieldWriter، ImportPlanner)، پس Replace لازم ندارد
+                || (r.PreviousNo != null && EF.Functions.ILike(r.PreviousNo, pattern))
                 || (r.Title != null && EF.Functions.ILike(
                     r.Title.Replace(PersianText.ArabicYeh, PersianText.PersianYeh)
                            .Replace(PersianText.ArabicKaf, PersianText.PersianKaf), pattern))
@@ -287,7 +289,8 @@ public class RugRepository : Repository<Rug>, IRugRepository
                       .FirstOrDefault() ?? RugLocation.InStock,
             lines.Where(l => l.RugId == r.Id).Select(l => (int?)l.Bale.Number).FirstOrDefault(),
             lines.Where(l => l.RugId == r.Id).Select(l => (int?)l.Shipment.Number).FirstOrDefault(),
-            EF.Property<uint>(r, "xmin")));
+            EF.Property<uint>(r, "xmin"),
+            r.PreviousNo));
 
     /// <summary>
     /// مرتب‌سازی روی خود موجودیت (قبل از projection) — تنها شکلی که EF به ORDER BY ترجمه می‌کند.

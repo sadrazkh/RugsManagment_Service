@@ -9,7 +9,7 @@ public sealed class DocumentFieldContributor(IRepository<CustomFieldDefinition> 
     public async Task<IReadOnlyList<FieldDefDto>> FieldsAsync(FieldCatalogRequest request, CancellationToken cancellationToken)
     {
         if (request.Purpose != FieldPurpose.Document) return [];
-        var result = DocumentFields.Catalogue().ToList();
+        var result = DocumentFields.Catalogue().Where(f => DocumentFields.IsAllowed(f.Key, request.Kind)).ToList();
         var definitions = await customFields.ListAsync(x => x.TenantId == request.TenantId && (x.Key == "bg_color" || x.Key == "border_color"),cancellationToken);
         // قالب آماده حتی پیش از اجرای بسته کار کند؛ تعریف صریحِ پنهان/غیرفعال هرگز با این پیش‌فرض دور زده نمی‌شود.
         if (!definitions.Any(x => x.Key == "bg_color")) result.Add(DocumentFields.CustomText("bg_color","رنگ متن"));

@@ -141,7 +141,8 @@ public static class EntityMappers
             IntakeAreaM2: rug.IntakeAreaM2,
             FinalMeasuredAt: rug.FinalMeasuredAt,
             BatchNumber: rug.Batch is { Number: > 0 } batch ? batch.Number : null,
-            SellerName: string.IsNullOrWhiteSpace(rug.Batch?.SellerName) ? null : rug.Batch.SellerName);
+            SellerName: string.IsNullOrWhiteSpace(rug.Batch?.SellerName) ? null : rug.Batch.SellerName,
+            PreviousNo: rug.PreviousNo);
     }
 
     /// <summary>یک سطر خرید به DTO (مبلغ همان که پاس سازگاری نوشته).</summary>

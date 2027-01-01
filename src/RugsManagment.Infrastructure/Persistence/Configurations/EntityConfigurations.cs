@@ -90,6 +90,7 @@ public class RugConfiguration : IEntityTypeConfiguration<Rug>
 
         // ── شماره و تعداد ─────────────────────────────────────────────
         builder.Property(r => r.SerialNo).HasMaxLength(SerialNumber.MaxLength);
+        builder.Property(r => r.PreviousNo).HasMaxLength(Rug.PreviousNoMaxLength);
         // پیش‌فرض ۱ برای ردیف‌های موجود و INSERTهای خام؛ کد همیشه مقدار را می‌فرستد (SetQuantity کمتر از ۱ نمی‌پذیرد)
         builder.Property(r => r.Quantity).HasDefaultValue(1);
 
@@ -102,6 +103,10 @@ public class RugConfiguration : IEntityTypeConfiguration<Rug>
         // همپوشانی بازه‌ها، «شماره داخل دسته» و «شمارهٔ بعدی» روی همین ایندکس می‌خوانند
         builder.HasIndex(r => new { r.TenantId, r.SerialFrom, r.SerialTo })
             .HasFilter("\"DeletedAt\" IS NULL AND \"SerialFrom\" IS NOT NULL");
+
+        // شمارهٔ قبلی یکتا نیست: دو فرش می‌توانند در دو پروندهٔ قدیمی یک شماره داشته باشند
+        builder.HasIndex(r => new { r.TenantId, r.PreviousNo })
+            .HasFilter("\"PreviousNo\" IS NOT NULL");
 
         // تلاش دوبارهٔ همان ردیف جدول ورود همان فرش را پیدا می‌کند و فرش دوم نمی‌سازد
         builder.HasIndex(r => new { r.TenantId, r.ClientRowId })

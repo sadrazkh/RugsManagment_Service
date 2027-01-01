@@ -33,6 +33,10 @@
 
 این دو گروه ساختگی‌اند، جز اعداد مثال D.7 که خودشان از spec آمده‌اند.
 
+## `baleday-sample.xlsx` و `baleday-prevno.xlsx`
+
+خروجی اکسل «دفتر عدل‌بندی» برای دفتر ساختگی `sampleDoc` در `ClientApp/src/baleday/xlsx.spec.ts`. vitest بایت‌به‌بایت برابری‌اش را با کد می‌سنجد و `RugsManagment.IntegrationTests/BaleDay` همین فایل را به واردکنندهٔ واقعی می‌دهد. دستی ویرایش نشود؛ بعد از تغییر عمدی قالب، در `ClientApp`: `UPDATE_BALEDAY_FIXTURE=1 npx vitest run src/baleday/xlsx.spec.ts`. فایل دوم همان دفتر است با ستون اختیاری «شماره قبلی» روی سه ردیف.
+
 ## `jalali-dates.json`
 
 جفت‌های شمسی ↔ میلادی (`dates`) و متن‌های تایپ‌شده با نتیجهٔ مورد انتظار (`parse`، با `error` برای کد خطا). جفت‌ها از `System.Globalization.PersianCalendar` در .NET گرفته شده‌اند، همان تقویمی که سرور برای «امروز» و تاریخ‌های صفحه به کار می‌برد؛ `lib/jalali.spec.ts` بررسی می‌کند تبدیل خودِ فرانت (بدون کتابخانه) هر جفت را در هر دو جهت همین بدهد. مرز سال‌های کبیسه (۱۴۰۳ و ۱۴۰۸) و نوروز عمداً در فهرست است.

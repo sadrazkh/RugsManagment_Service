@@ -39,16 +39,24 @@
             <h1 class="text-2xl font-bold">محموله‌ها</h1>
             <p class="text-sm text-on-surface-variant">هر محموله یک اظهار صادراتی است، با @terms.Bales و فرش‌هایش.</p>
         </div>
-        @if (Model.CanCreate)
-        {
-            <button type="button" data-post-json="@NavBuilder.Resolve(Context, "/api/shipments")"
-                    data-post-body='@Json.Serialize(createBody)'
-                    data-post-redirect="@createRedirect"
-                    class="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-5 text-base font-semibold text-on-primary hover:bg-primary-hover">
-                <icon name="plus" class="h-5 w-5" />
-                محمولهٔ تازه
-            </button>
-        }
+        <div class="flex flex-wrap gap-2">
+            @* «دفتر عدل‌بندی»: روز بسته‌بندی، بی‌اینترنت؛ آخرش خودش محموله می‌سازد *@
+            <a href="@NavBuilder.Resolve(Context, BaleDayController.Page)" data-baleday-link
+               class="inline-flex min-h-12 items-center gap-2 rounded-lg border border-outline-variant px-5 text-base font-semibold hover:bg-surface-container">
+                <icon name="bale" class="h-5 w-5" />
+                @(terms.Bale)‌بندی سریع
+            </a>
+            @if (Model.CanCreate)
+            {
+                <button type="button" data-post-json="@NavBuilder.Resolve(Context, "/api/shipments")"
+                        data-post-body='@Json.Serialize(createBody)'
+                        data-post-redirect="@createRedirect"
+                        class="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-5 text-base font-semibold text-on-primary hover:bg-primary-hover">
+                    <icon name="plus" class="h-5 w-5" />
+                    محمولهٔ تازه
+                </button>
+            }
+        </div>
     </div>
 
     <nav aria-label="وضعیت محموله‌ها">

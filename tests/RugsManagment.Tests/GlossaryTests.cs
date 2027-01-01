@@ -47,7 +47,10 @@ public class GlossaryTests
         "Views/Rugs/_Details.LocationChip.cshtml",
         // ترجیحات کارگاه: بخش «نگله و محموله» (هدف نگله، نرخ دلار محمولهٔ تازه، اندازهٔ نهایی پیش از قطعی)
         "Views/Settings/Preferences.cshtml",
-        "ClientApp/src/islands/settings/PreferencesForm.island.vue"
+        "ClientApp/src/islands/settings/PreferencesForm.island.vue",
+        // پایان «دفتر عدل‌بندی»: محموله‌ای که از ارسال همین دفتر در سامانه ساخته شد
+        "ClientApp/src/baleday/components/FinishScreen.vue",
+        "ClientApp/src/baleday/SendPhotos.vue"
     ];
 
     /// <summary>«پیش‌نویس» فقط روی محموله و خروجی‌اش.</summary>

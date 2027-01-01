@@ -107,6 +107,7 @@ public static partial class LayoutValidator
     private sealed class Run(DocumentLayout layout, IReadOnlyCollection<FieldDefDto> fields)
     {
         private readonly Dictionary<string, FieldDefDto> _fields = fields
+            .Where(f => DocumentFields.IsAllowed(f.Key, layout.Kind))
             .GroupBy(f => f.Key, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 

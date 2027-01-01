@@ -76,6 +76,7 @@ public sealed class RugGridRowBuilder(GridViewer viewer, RugGridCatalog catalog,
                 case RugFieldKeys.Pattern: values[key] = Json(rug.Pattern); break;
                 case RugFieldKeys.Material: values[key] = Json(rug.Material); break;
                 case RugFieldKeys.Notes: values[key] = Json(rug.Notes); break;
+                case RugFieldKeys.PreviousNo: values[key] = Json(rug.PreviousNo); break;
                 case RugFieldKeys.KnotDensity: values[key] = Json(rug.KnotDensity); break;
                 case RugFieldKeys.IntakeLength: values[key] = Json(Norm(rug.IntakeLength)); break;
                 case RugFieldKeys.IntakeWidth: values[key] = Json(Norm(rug.IntakeWidth)); break;

@@ -23,7 +23,10 @@ public sealed class FinalMigrationTests(TestDatabase database) : IClassFixture<T
         var rug = new Rug { TenantId = tenant.Id, Sku = "M7-1" }; rug.SetIntakeSize(2m, 3m);
         db.Tenants.Add(tenant); db.Rugs.Add(rug);
         db.Set<RugPurchaseLine>().Add(new RugPurchaseLine { TenantId = tenant.Id, RugId = rug.Id, Label = "purchase", Basis = CostBasis.Total, Rate = 1250m, Amount = 1250m });
+        // مدل EF ستون «شمارهٔ قبلی» را هم می‌نویسد که در M6 هنوز نیست؛ فقط برای همین ذخیره می‌آید و می‌رود
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Rugs\" ADD \"PreviousNo\" character varying(60)");
         await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Rugs\" DROP COLUMN \"PreviousNo\"");
         var migrations = db.GetService<IMigrationsAssembly>().Migrations;
         var gates = Migrator.FindBackupGates(migrations, await db.Database.GetPendingMigrationsAsync());
         Assert.Contains(gates, g => g.MigrationId == M7 && g.Table == "Rugs");
